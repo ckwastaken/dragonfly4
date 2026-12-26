@@ -1,4 +1,5 @@
 /// XKB keysym constants (from `<xkbcommon/xkbcommon-keysyms.h>`).
+pub const XKB_KEY_BACKSPACE: u32 = 0xff08;
 pub const XKB_KEY_ESCAPE: u32 = 0xff1b;
 pub const XKB_KEY_RETURN: u32 = 0xff0d;
 pub const XKB_KEY_TAB: u32 = 0xff09;
@@ -42,6 +43,14 @@ pub fn resolve_keybinding(event: &wlr::KeyEvent<'_>) -> Option<Action> {
 
     let mods = event.modifiers();
     let sym = event.keysym();
+
+    // Emergency exit bindings (also handy on a bare-metal TTY).
+    if mods.ctrl() && mods.alt() && !mods.logo() {
+        match sym {
+            XKB_KEY_BACKSPACE | XKB_KEY_ESCAPE => return Some(Action::Quit),
+            _ => {}
+        }
+    }
 
     // Alt-based bindings (handy in nested Wayland sessions where the host grabs Super).
     if mods.alt() && !mods.ctrl() && !mods.logo() {

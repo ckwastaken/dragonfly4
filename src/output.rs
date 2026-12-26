@@ -119,18 +119,48 @@ impl wlr::OutputHandler for Compositor {
         let name = output.name().unwrap_or_else(|| format!("output-{id:?}"));
         let kind = Self::classify_output(output);
 
-        // Step 1: Enable the output with the appropriate mode for its backend.
+        // Step 1: Initialize the output's renderer/allocator and attach it to
+        // the output layout & scene graph BEFORE committing any mode state.
         //
-        // - DRM/KMS outputs advertise fixed monitor modes; always prefer the
-        //   native preferred mode via `enable_with_preferred_mode()`, and only
-        //   override with an explicit mode if requested on the CLI.
+        // Per `wlr/types/wlr_output.h`, `wlr_output_init_render` MUST be called
+        // prior to `wlr_output_commit_state`: on DRM/KMS bare-metal outputs,
+        // enabling a connector requires wlroots to allocate an initial modeset
+        // framebuffer ("Attaching empty buffer to output for modeset"), which
+        // fails if `output->allocator` / `output->renderer` are still NULL —
+        // leaving the TTY frozen on the console screen.
+        if let Err(err) = self.runtime.init_output(output) {
+            eprintln!("[output] init_output failed for {name}: {err}");
+            return;
+        }
+
+        // Step 2: Enable the output with the appropriate mode for its backend.
+        //
+        // - DRM/KMS outputs advertise fixed monitor modes; prefer the native
+        //   preferred mode via `enable_with_preferred_mode()`, falling back to
+        //   listed modes if rejected, and only overriding if `--width`/`--height`
+        //   were explicitly requested.
         // - Wayland nested and headless outputs have no fixed mode list; stage
         //   enabled + custom size (default 1280x720) in a single atomic commit.
         match kind {
             OutputKind::Drm => {
                 if let Err(err) = output.enable_with_preferred_mode() {
-                    eprintln!("[output] failed to enable {name} (DRM/KMS): {err}");
-                    return;
+                    eprintln!(
+                        "[output] DRM {name}: preferred mode failed ({err}); trying listed modes"
+                    );
+                    let mut enabled = false;
+                    for mode in output.modes() {
+                        let mut state = output.state();
+                        state.set_enabled(true);
+                        state.set_custom_mode(mode.width, mode.height, mode.refresh_mhz);
+                        if state.commit().is_ok() {
+                            enabled = true;
+                            break;
+                        }
+                    }
+                    if !enabled {
+                        eprintln!("[output] failed to enable {name} (DRM/KMS) with any mode");
+                        return;
+                    }
                 }
                 let modes = output.modes();
                 if let Some((req_w, req_h)) = self.config.requested_size() {
@@ -181,12 +211,6 @@ impl wlr::OutputHandler for Compositor {
             }
         }
 
-        // Step 2: Attach renderer, allocator, output layout, and scene output.
-        if let Err(err) = self.runtime.init_output(output) {
-            eprintln!("[output] init_output failed for {name}: {err}");
-            return;
-        }
-
         let layout_box = self
             .runtime
             .output_layout_box(id)
@@ -213,18 +237,30 @@ impl wlr::OutputHandler for Compositor {
         self.sync_output_backdrop(id);
         self.arrange_layers_for_output(id);
         self.runtime.update_output_manager_state();
+        self.runtime.set_cursor_shape(wlr::CursorShape::Default);
 
-        // Step 3: Commit the first rendered frame immediately!
+        // Step 3: Kick off rendering for the newly enabled output.
         //
-        // On a nested Wayland backend (`wlr_wl_output`), the earlier mode commit
-        // had no buffer attached yet, so the host compositor (e.g. KWin/GNOME)
-        // keeps the xdg_toplevel unmapped and withholds `wl_surface.frame`
-        // callbacks until a real buffer is attached and committed. Committing
-        // the scene output here renders the desktop backdrop, maps the nested
-        // window on the host compositor, and kicks off the normal frame loop.
-        if let Err(err) = self.runtime.commit_output(output) {
-            eprintln!("[output] initial frame commit for {name} deferred ({err}); scheduling frame");
-            output.schedule_frame();
+        // - On a nested Wayland backend (`wlr_wl_output`), the earlier mode
+        //   commit had no buffer attached yet, so the host compositor (e.g.
+        //   KWin/GNOME) keeps the xdg_toplevel unmapped and withholds
+        //   `wl_surface.frame` callbacks until a real buffer is committed.
+        //   Committing immediately renders the wallpaper and maps the window.
+        // - On DRM/KMS, the modeset commit just ran (and may have a pageflip
+        //   in flight), so scheduling a frame lets the DRM backend deliver
+        //   `OutputHandler::frame` as soon as the CRTC is ready to scan out.
+        match kind {
+            OutputKind::Wayland => {
+                if let Err(err) = self.runtime.commit_output(output) {
+                    eprintln!(
+                        "[output] initial frame commit for {name} deferred ({err}); scheduling frame"
+                    );
+                    output.schedule_frame();
+                }
+            }
+            _ => {
+                output.schedule_frame();
+            }
         }
 
         let (ew, eh) = output.effective_resolution();

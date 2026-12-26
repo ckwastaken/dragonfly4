@@ -358,7 +358,8 @@ KEYBINDINGS:
     Super + Left-Drag            Move window interactively
     Super + Right-Drag           Resize window interactively
     Super + Shift + Q            Exit compositor
-    Alt + Escape                 Exit compositor"
+    Alt + Escape                 Exit compositor
+    Ctrl + Alt + Backspace       Exit compositor (emergency TTY exit)"
     );
 }
 

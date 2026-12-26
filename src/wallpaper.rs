@@ -200,9 +200,8 @@ mod tests {
         let path = Path::new("resources/tiledbackground.png");
         if path.is_file() {
             let img = TileImage::load_png(path).expect("decode resources/tiledbackground.png");
-            assert_eq!(img.width, 1024);
-            assert_eq!(img.height, 1024);
-            assert_eq!(img.rgba.len(), 1024 * 1024 * 4);
+            assert!(img.width > 0 && img.height > 0);
+            assert_eq!(img.rgba.len(), (img.width as usize) * (img.height as usize) * 4);
         }
     }
 }

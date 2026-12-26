@@ -3,6 +3,7 @@ use std::env;
 use std::process::{Command, Stdio};
 
 use crate::config::{Config, ResolvedBackend};
+use crate::crt::{CrtAnimator, DisplayPower};
 use crate::signals::SignalPipe;
 use crate::wallpaper::TileImage;
 
@@ -141,6 +142,8 @@ pub struct Compositor {
 
     pub logo_held: bool,
     pub pointer_buttons_down: u32,
+    pub display_power: DisplayPower,
+    pub crt: CrtAnimator,
     pub quit: bool,
 }
 
@@ -171,6 +174,8 @@ impl Compositor {
             cascade_step: 0,
             logo_held: false,
             pointer_buttons_down: 0,
+            display_power: DisplayPower::Awake,
+            crt: CrtAnimator::default(),
             quit: false,
         }
     }

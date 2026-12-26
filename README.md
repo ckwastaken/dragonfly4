@@ -66,7 +66,8 @@ Optional DRM flags:
 | `Super + Down` | Restore floating window geometry |
 | `Super + Left-Drag` | Interactive window move |
 | `Super + Right-Drag` | Interactive window resize (nearest corner) |
-| `Super + Shift + Q` / `Alt + Escape` | Exit compositor cleanly |
+| `Power button` / `Super + Shift + P` | Put display to sleep (CRT turn-off animation; press any key/button to wake) |
+| `Super + Shift + Q` / `Alt + Escape` / `Ctrl + Alt + Backspace` | Exit compositor cleanly |
 
 ## Supported Wayland Protocols
 

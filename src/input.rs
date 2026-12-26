@@ -1,5 +1,6 @@
+use crate::crt::DisplayPower;
 use crate::keys::{
-    Action, BTN_LEFT, BTN_RIGHT, XKB_KEY_SUPER_L, XKB_KEY_SUPER_R, resolve_keybinding,
+    Action, BTN_LEFT, BTN_RIGHT, XKB_KEY_SUPER_L, XKB_KEY_SUPER_R, is_power_key, resolve_keybinding,
 };
 use crate::state::{Compositor, GrabMode, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH};
 
@@ -10,6 +11,7 @@ impl Compositor {
                 eprintln!("[input] quit shortcut triggered");
                 self.quit = true;
             }
+            Action::SleepDisplay => self.start_display_sleep(),
             Action::LaunchTerminal => self.spawn_terminal(),
             Action::CloseFocused => self.close_focused(),
             Action::CycleFocus => self.cycle_focus(),
@@ -40,6 +42,37 @@ impl wlr::SeatHandler for Compositor {
             self.logo_held = event.pressed();
         } else {
             self.logo_held = event.modifiers().logo();
+        }
+
+        // While the display is asleep or shutting off, any key press wakes it
+        // up and is consumed so it does not leak into a client application.
+        match self.display_power {
+            DisplayPower::Sleeping => {
+                if event.pressed() {
+                    self.wake_display();
+                    return true;
+                }
+                return false;
+            }
+            DisplayPower::TurningOff { .. } => {
+                if event.pressed() {
+                    if !is_power_key(sym) {
+                        self.wake_display();
+                    }
+                    return true;
+                }
+                return false;
+            }
+            DisplayPower::Waking { .. } => {
+                if event.pressed() && is_power_key(sym) {
+                    self.start_display_sleep();
+                    return true;
+                }
+                // Consume key presses during the brief warm-up animation so the
+                // user doesn't accidentally type before the screen is visible.
+                return event.pressed();
+            }
+            DisplayPower::Awake => {}
         }
 
         if let Some(action) = resolve_keybinding(event) {
@@ -118,6 +151,17 @@ impl wlr::SeatHandler for Compositor {
             return;
         }
 
+        // Any mouse button press wakes a sleeping display without clicking through.
+        if !self.display_power.is_awake() {
+            if matches!(
+                self.display_power,
+                DisplayPower::Sleeping | DisplayPower::TurningOff { .. }
+            ) {
+                self.wake_display();
+            }
+            return;
+        }
+
         // Check if clicking a layer surface that requests keyboard focus.
         if let Some(lid) = self.runtime.layer_surface_at(x, y) {
             if self.runtime.layer_surface_wants_keyboard_now(lid) {
@@ -173,6 +217,15 @@ impl wlr::SeatHandler for Compositor {
     ) {
         if matches!(self.grab, GrabMode::None) {
             self.runtime.set_cursor_shape(shape);
+        }
+    }
+
+    fn touch_down(&mut self, _id: wlr::TouchId) {
+        if matches!(
+            self.display_power,
+            DisplayPower::Sleeping | DisplayPower::TurningOff { .. }
+        ) {
+            self.wake_display();
         }
     }
 

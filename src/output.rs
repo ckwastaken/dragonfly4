@@ -97,6 +97,54 @@ impl Compositor {
         }
     }
 
+    /// Enable a DRM/KMS output using its preferred mode (falling back to listed
+    /// modes), then apply any CLI-requested resolution, scale, or transform.
+    pub fn enable_drm_output(&self, output: &wlr::Output<'_>) -> Result<(), String> {
+        let name = output.name().unwrap_or_else(|| format!("{:?}", output.id()));
+        if let Err(err) = output.enable_with_preferred_mode() {
+            eprintln!("[output] DRM {name}: preferred mode failed ({err}); trying listed modes");
+            let mut enabled = false;
+            for mode in output.modes() {
+                let mut state = output.state();
+                state.set_enabled(true);
+                state.set_custom_mode(mode.width, mode.height, mode.refresh_mhz);
+                if state.commit().is_ok() {
+                    enabled = true;
+                    break;
+                }
+            }
+            if !enabled {
+                return Err(format!("failed to enable {name} (DRM/KMS) with any mode"));
+            }
+        }
+
+        let modes = output.modes();
+        if let Some((req_w, req_h)) = self.config.requested_size() {
+            let chosen_refresh = modes
+                .iter()
+                .filter(|m| m.width == req_w && m.height == req_h)
+                .map(|m| m.refresh_mhz)
+                .max()
+                .unwrap_or(self.config.refresh_mhz);
+            if let Err(err) = output.set_mode(req_w, req_h, chosen_refresh) {
+                eprintln!(
+                    "[output] DRM {name}: requested mode {req_w}x{req_h} rejected ({err}); keeping preferred mode"
+                );
+            }
+        }
+        if let Some(scale) = self.config.scale
+            && let Err(err) = output.set_scale(scale)
+        {
+            eprintln!("[output] {name}: failed to set scale {scale}: {err}");
+        }
+        if let Some(transform) = self.config.transform
+            && let Err(err) = output.set_transform(transform)
+        {
+            eprintln!("[output] {name}: failed to set transform {transform:?}: {err}");
+        }
+        Ok(())
+    }
+
     /// Recompute layout boxes, backdrops, layer-shell exclusive zones, and
     /// maximized/fullscreen windows across all known outputs.
     pub fn refresh_output_geometry(&mut self, output_id: wlr::OutputId) {
@@ -143,48 +191,9 @@ impl wlr::OutputHandler for Compositor {
         //   enabled + custom size (default 1280x720) in a single atomic commit.
         match kind {
             OutputKind::Drm => {
-                if let Err(err) = output.enable_with_preferred_mode() {
-                    eprintln!(
-                        "[output] DRM {name}: preferred mode failed ({err}); trying listed modes"
-                    );
-                    let mut enabled = false;
-                    for mode in output.modes() {
-                        let mut state = output.state();
-                        state.set_enabled(true);
-                        state.set_custom_mode(mode.width, mode.height, mode.refresh_mhz);
-                        if state.commit().is_ok() {
-                            enabled = true;
-                            break;
-                        }
-                    }
-                    if !enabled {
-                        eprintln!("[output] failed to enable {name} (DRM/KMS) with any mode");
-                        return;
-                    }
-                }
-                let modes = output.modes();
-                if let Some((req_w, req_h)) = self.config.requested_size() {
-                    let chosen_refresh = modes
-                        .iter()
-                        .filter(|m| m.width == req_w && m.height == req_h)
-                        .map(|m| m.refresh_mhz)
-                        .max()
-                        .unwrap_or(self.config.refresh_mhz);
-                    if let Err(err) = output.set_mode(req_w, req_h, chosen_refresh) {
-                        eprintln!(
-                            "[output] DRM {name}: requested mode {req_w}x{req_h} rejected ({err}); keeping preferred mode"
-                        );
-                    }
-                }
-                if let Some(scale) = self.config.scale
-                    && let Err(err) = output.set_scale(scale)
-                {
-                    eprintln!("[output] {name}: failed to set scale {scale}: {err}");
-                }
-                if let Some(transform) = self.config.transform
-                    && let Err(err) = output.set_transform(transform)
-                {
-                    eprintln!("[output] {name}: failed to set transform {transform:?}: {err}");
+                if let Err(err) = self.enable_drm_output(output) {
+                    eprintln!("[output] {err}");
+                    return;
                 }
             }
             OutputKind::Wayland | OutputKind::Headless | OutputKind::Other => {
@@ -277,7 +286,13 @@ impl wlr::OutputHandler for Compositor {
     }
 
     fn frame(&mut self, output: &wlr::Output<'_>) {
+        let (keep_animating, enter_sleep) = self.advance_crt_before_commit(output.id());
         let _ = self.runtime.commit_output(output);
+        if enter_sleep {
+            self.finish_sleep();
+        } else if keep_animating {
+            output.schedule_frame();
+        }
     }
 
     fn output_committed(
@@ -327,6 +342,7 @@ impl wlr::OutputHandler for Compositor {
     }
 
     fn destroyed(&mut self, id: wlr::OutputId) {
+        self.crt.remove_output(&self.runtime, id);
         if let Some(rec) = self.outputs.remove(&id) {
             self.destroy_backdrop(rec.backdrop);
             eprintln!("[output] removed {} ({})", rec.name, rec.kind.label());

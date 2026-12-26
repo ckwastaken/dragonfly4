@@ -357,6 +357,7 @@ KEYBINDINGS:
     Super + Down                 Restore floating window geometry
     Super + Left-Drag            Move window interactively
     Super + Right-Drag           Resize window interactively
+    Power button / Super+Shift+P Put display to sleep (CRT turn-off animation; press anything to wake)
     Super + Shift + Q            Exit compositor
     Alt + Escape                 Exit compositor
     Ctrl + Alt + Backspace       Exit compositor (emergency TTY exit)"

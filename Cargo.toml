@@ -1,0 +1,18 @@
+[package]
+name = "wlr-compisitor"
+version = "0.1.0"
+edition = "2024"
+description = "Wayland compositor in Rust using the wlr crate, supporting Wayland nested desktop and DRM modes"
+
+[[bin]]
+name = "wlr-compisitor"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+png = "0.18"
+wlr = "0.20.40"
+
+[profile.release]
+opt-level = 3
+lto = "thin"

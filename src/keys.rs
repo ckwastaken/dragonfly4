@@ -67,11 +67,7 @@ pub fn resolve_keybinding(event: &wlr::KeyEvent<'_>) -> Option<Action> {
 
     // Hardware power / sleep button puts the display to sleep (with CRT animation).
     if is_power_key(sym) {
-        return if mods.logo() {
-            Some(Action::Quit)
-        } else {
-            Some(Action::SleepDisplay)
-        }
+        return Some(Action::SleepDisplay)
     }
 
     // Alt-based bindings (handy in nested Wayland sessions where the host grabs Super).
@@ -87,7 +83,7 @@ pub fn resolve_keybinding(event: &wlr::KeyEvent<'_>) -> Option<Action> {
     if mods.logo() && !mods.ctrl() && !mods.alt() {
         if mods.shift() {
             return match sym {
-                //XKB_KEY_Q => Some(Action::Quit),
+                XKB_KEY_Q => Some(Action::Quit),
                 XKB_KEY_P => Some(Action::SleepDisplay),
                 _ => None,
             };

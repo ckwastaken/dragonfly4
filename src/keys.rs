@@ -65,16 +65,16 @@ pub fn resolve_keybinding(event: &wlr::KeyEvent<'_>) -> Option<Action> {
     let mods = event.modifiers();
     let sym = event.keysym();
 
-    // Hardware power / sleep button puts the display to sleep (with CRT animation).
-    if is_power_key(sym) {
-        return Some(Action::SleepDisplay);
-    }
-
     // Emergency exit bindings (also handy on a bare-metal TTY).
     if mods.ctrl() && mods.alt() && !mods.logo() {
         if is_power_key(sym) {
             return Some(Action::Quit)
         }
+    }
+
+    // Hardware power / sleep button puts the display to sleep (with CRT animation).
+    if is_power_key(sym) {
+        return Some(Action::SleepDisplay);
     }
 
     // Alt-based bindings (handy in nested Wayland sessions where the host grabs Super).

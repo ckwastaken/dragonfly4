@@ -72,16 +72,15 @@ pub fn resolve_keybinding(event: &wlr::KeyEvent<'_>) -> Option<Action> {
 
     // Emergency exit bindings (also handy on a bare-metal TTY).
     if mods.ctrl() && mods.alt() && !mods.logo() {
-        match sym {
-            XKB_KEY_BACKSPACE | XKB_KEY_ESCAPE => return Some(Action::Quit),
-            _ => {}
+        if is_power_key(sym) {
+            return Some(Action::Quit)
         }
     }
 
     // Alt-based bindings (handy in nested Wayland sessions where the host grabs Super).
     if mods.alt() && !mods.ctrl() && !mods.logo() {
         match sym {
-            XKB_KEY_ESCAPE => return Some(Action::Quit),
+            //XKB_KEY_ESCAPE => return Some(Action::Quit),
             XKB_KEY_TAB | XKB_KEY_F1 => return Some(Action::CycleFocus),
             _ => {}
         }
@@ -91,7 +90,7 @@ pub fn resolve_keybinding(event: &wlr::KeyEvent<'_>) -> Option<Action> {
     if mods.logo() && !mods.ctrl() && !mods.alt() {
         if mods.shift() {
             return match sym {
-                XKB_KEY_Q => Some(Action::Quit),
+                //XKB_KEY_Q => Some(Action::Quit),
                 XKB_KEY_P => Some(Action::SleepDisplay),
                 _ => None,
             };

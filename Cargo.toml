@@ -1,21 +1,24 @@
 [package]
-name = "wlr-compisitor"
+name = "fly4"
 version = "0.1.0"
 edition = "2024"
 description = "Wayland compositor in Rust using the wlr crate, supporting Wayland nested desktop and DRM modes"
 
 [[bin]]
-name = "wlr-compisitor"
+name = "fly4"
 path = "src/main.rs"
 
 [dependencies]
 libc = "0.2"
-png = "0.18"
+compositor = { path = "compositor" }
 wlr = "0.20.40"
 
 [patch.crates-io]
 wlr = { path = "patches/wlr" }
 
-[profile.release]
-opt-level = 3
-lto = "thin"
+
+[workspace]
+members = [
+    ".",
+    "compositor",
+]

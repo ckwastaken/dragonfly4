@@ -29,7 +29,7 @@
     dock: [
       { id: 'phone', name: 'Phone', icon: 'icons/Phone.png', action: 'app' },
       { id: 'people', name: 'People', icon: 'icons/People.png', action: 'app' },
-      { id: 'drawer', name: 'All Apps', icon: 'icons/Drawer.png', action: 'drawer' },
+      { id: 'drawer', name: 'All Apps', icon: 'icon.png', action: 'drawer' },
       { id: 'messaging', name: 'Messaging', icon: 'icons/Messaging.png', action: 'app' },
       { id: 'browser', name: 'Browser', icon: 'icons/Browser.png', action: 'app' },
     ],
@@ -201,7 +201,7 @@
   async function loadBaseConfig() {
     const [layoutResult, appsResult, widgetsResult] = await Promise.allSettled([
       fetchJson('./default-layout.json'),
-      fetchJson('./drawer-apps.json'),
+      fetchJson('system-data://1/packages/available.json'), // fetchJson('./drawer-apps.json'),
       fetchJson('./drawer-widgets.json'),
     ]);
 
@@ -445,12 +445,16 @@
      ICS Toast Helper
   ------------------------------------------------------------- */
   function showToast(message) {
-    els.toast.textContent = message;
-    els.toast.classList.add('show');
-    clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => {
-      els.toast.classList.remove('show');
-    }, 2000);
+    try {
+      window.fly.toast(message);
+    } catch {
+      els.toast.textContent = message;
+      els.toast.classList.add('show');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        els.toast.classList.remove('show');
+      }, 2000);
+    }
   }
 
   /* -------------------------------------------------------------

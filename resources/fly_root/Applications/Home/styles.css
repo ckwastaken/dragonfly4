@@ -7,7 +7,7 @@
   --page-gap: 0px;
   --status-h: calc(28px * var(--ui-scale));
   --dock-h: calc(74px * var(--ui-scale));
-  --font-sans: "Roboto", "Droid Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Nimbus Sans", "FreeSans", sans-serif;
   --font-serif: Georgia, "Times New Roman", Times, serif;
 }
 

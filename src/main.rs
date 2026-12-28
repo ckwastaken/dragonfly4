@@ -16,6 +16,7 @@ mod toast;
 mod bridge;
 pub mod protocol;
 pub mod wallpaper;
+pub mod keybinds;
 
 fn main() {
     unsafe {
@@ -60,14 +61,7 @@ fn main() {
         wallpaper::init(app);
         let context = WebContext::default().expect("Failed to get default WebContext");
 
-        // 1. Optional: Allow fetch(), XHR, and secure-context Web APIs on "app://"
-        if let Some(security_manager) = context.security_manager() {
-            security_manager.register_uri_scheme_as_secure("pkg");
-            security_manager.register_uri_scheme_as_cors_enabled("pkg");
-        }
-
-        // 2. Register the custom "app://" protocol
-        context.register_uri_scheme("pkg", protocol::create_app_scheme_handler("resources/fly_root/Applications"));
+        protocol::initalization_logic(context);
 
         let window = ApplicationWindow::builder()
             .application(app)
@@ -88,7 +82,7 @@ fn main() {
             gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
         );
 
-        toast::show(&app.clone(), "Link copied!", 3);
+        toast::show(&app.clone(), "Welcome back!", 3);
 
         let ucm = bridge::create_user_content_manager();
 

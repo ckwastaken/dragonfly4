@@ -1,3 +1,4 @@
+use std::ffi::CString;
 use crate::state::{Compositor, DESKTOP_BG, OutputBackdrop, OutputKind, OutputRecord};
 
 impl Compositor {
@@ -197,7 +198,7 @@ impl wlr::OutputHandler for Compositor {
                 }
             }
             OutputKind::Wayland | OutputKind::Headless | OutputKind::Other => {
-                let (w, h) = self.config.requested_size().unwrap_or((1280, 720));
+                let (w, h) = self.config.requested_size().unwrap_or((720, 1280));
                 let mut state = output.state();
                 state.set_enabled(true);
                 state.set_custom_mode(w, h, self.config.refresh_mhz);

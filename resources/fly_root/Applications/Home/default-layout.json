@@ -32,7 +32,7 @@
     {
       "id": "drawer",
       "name": "All Apps",
-      "icon": "icons/Drawer.png",
+      "icon": "icon.png",
       "action": "drawer"
     },
     {

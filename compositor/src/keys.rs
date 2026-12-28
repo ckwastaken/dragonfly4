@@ -79,6 +79,8 @@ pub fn resolve_keybinding(event: &wlr::KeyEvent<'_>) -> Option<Action> {
         }
     }
 
+    //println!("{}", sym);
+
     // Super (Logo) compositor bindings.
     if mods.logo() && !mods.ctrl() && !mods.alt() {
         if mods.shift() {

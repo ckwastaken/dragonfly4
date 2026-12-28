@@ -1,0 +1,52 @@
+[package]
+edition = "2024"
+rust-version = "1.88"
+name = "wlr"
+version = "0.20.43"
+build = "build.rs"
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Safe bindings to wlroots (locally patched for multi-keyboard modifier routing)"
+license = "MIT"
+repository = "https://github.com/quinnjr/wlroots-sys"
+
+[features]
+default = [
+    "drm-backend",
+    "x11-backend",
+    "libinput-backend",
+    "session",
+    "gles2-renderer",
+    "xwayland",
+]
+drm-backend = ["wlr-sys/drm-backend"]
+gles2-renderer = ["wlr-sys/gles2-renderer"]
+libinput-backend = ["wlr-sys/libinput-backend"]
+session = ["wlr-sys/session"]
+vulkan-renderer = ["wlr-sys/vulkan-renderer"]
+x11-backend = ["wlr-sys/x11-backend"]
+xwayland = ["wlr-sys/xwayland"]
+
+[lib]
+name = "wlr"
+path = "src/lib.rs"
+
+[dependencies.wayland-sys]
+version = "0.31"
+features = [
+    "server",
+    "libwayland_server_1_22",
+]
+
+[dependencies.wlr-sys]
+version = "0.20"
+default-features = false
+
+[dependencies.xkbcommon-sys]
+version = "1.4"
+
+[build-dependencies.pkg-config]
+version = "0.3"

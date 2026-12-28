@@ -15,6 +15,7 @@ use webkit6::ffi::WebKitSettings;
 mod toast;
 mod bridge;
 pub mod protocol;
+pub mod wallpaper;
 
 fn main() {
     unsafe {
@@ -56,6 +57,7 @@ fn main() {
 
 
     app.connect_activate(|app| {
+        wallpaper::init(app);
         let context = WebContext::default().expect("Failed to get default WebContext");
 
         // 1. Optional: Allow fetch(), XHR, and secure-context Web APIs on "app://"
@@ -103,6 +105,8 @@ fn main() {
             .user_content_manager(&ucm)
             .settings(&settings)
             .build();
+
+        webview.set_background_color(&gdk::RGBA::TRANSPARENT);
 
         /*
         let prefix = "file://";

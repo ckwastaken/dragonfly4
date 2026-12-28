@@ -1,3 +1,7 @@
+window {
+    background: transparent;
+}
+
 /* Remove blue focus outline and round corners on the window */
 window.csd,
 window.csd:focus,

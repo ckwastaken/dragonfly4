@@ -1,0 +1,40 @@
+@view-transition {
+  navigation: auto;
+}
+
+/* 1. Define custom keyframes */
+@keyframes slide-out {
+  to { transform: translateX(-100%); }
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+}
+
+/* 2. Apply keyframes to the page snapshots */
+::view-transition-old(root) {
+  animation: 300ms ease-out both slide-out;
+}
+
+::view-transition-new(root) {
+  animation: 300ms ease-out both slide-in;
+}
+
+
+body, html {
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    background-color: white;
+    user-select: none;
+}
+
+iframe {
+    border-width: 0px;
+    user-select: none;
+}
+
+* {
+    font-family: 'Inter', sans-serif;
+    user-select: none;
+}

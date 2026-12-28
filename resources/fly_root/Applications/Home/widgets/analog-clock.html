@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android 4.0 Analog Clock Widget</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ics-analog-clock {
+      width: min(94vw, 94vh);
+      height: min(94vw, 94vh);
+      display: block;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.72));
+    }
+  </style>
+</head>
+<body>
+  <svg class="ics-analog-clock" id="analog-clock" viewBox="0 0 200 200" aria-label="Analog Clock"></svg>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.getElementById('analog-clock');
+
+      for (let i = 0; i < 12; i++) {
+        const angle = (i * 30 - 90) * (Math.PI / 180);
+        const radius = 84;
+        const cx = 100 + Math.cos(angle) * radius;
+        const cy = 100 + Math.sin(angle) * radius;
+        const isCardinal = i % 3 === 0;
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', cx.toFixed(2));
+        dot.setAttribute('cy', cy.toFixed(2));
+        dot.setAttribute('r', isCardinal ? '4.4' : '1.5');
+        dot.setAttribute('fill', '#ffffff');
+        dot.setAttribute('opacity', isCardinal ? '0.98' : '0.88');
+        svg.appendChild(dot);
+      }
+
+      const hourHand = document.createElementNS(ns, 'rect');
+      hourHand.setAttribute('x', '96.2');
+      hourHand.setAttribute('y', '54');
+      hourHand.setAttribute('width', '7.6');
+      hourHand.setAttribute('height', '34');
+      hourHand.setAttribute('rx', '0.8');
+      hourHand.setAttribute('fill', '#ffffff');
+      svg.appendChild(hourHand);
+
+      const minuteHand = document.createElementNS(ns, 'rect');
+      minuteHand.setAttribute('x', '98.3');
+      minuteHand.setAttribute('y', '26');
+      minuteHand.setAttribute('width', '3.4');
+      minuteHand.setAttribute('height', '75');
+      minuteHand.setAttribute('rx', '0.6');
+      minuteHand.setAttribute('fill', '#ffffff');
+      svg.appendChild(minuteHand);
+
+      function updateClock() {
+        const now = new Date();
+        const hours24 = now.getHours();
+        const minutes = now.getMinutes();
+        const seconds = now.getSeconds();
+
+        const hourDeg = ((hours24 % 12) + minutes / 60) * 30;
+        const minDeg = (minutes + seconds / 60) * 6;
+
+        hourHand.setAttribute('transform', `rotate(${hourDeg.toFixed(2)} 100 100)`);
+        minuteHand.setAttribute('transform', `rotate(${minDeg.toFixed(2)} 100 100)`);
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>

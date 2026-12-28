@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Android 4.0 Ice Cream Sandwich Home Screen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="stage">
+    <div class="android-screen" id="android-screen" role="application" aria-label="Android 4.0 Home Screen">
+      <!-- Static Wallpaper Image Layer -->
+      <div id="wallpaper-layer" class="wallpaper-layer" aria-hidden="true"></div>
+
+      <!-- Android 4.x Status Bar -->
+      <header class="status-bar" id="status-bar">
+        <div class="status-left">
+          <!-- USB Notification Icon -->
+          <svg class="status-icon usb-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M12 2l-2.6 3.6h1.7v8.7l-3.4-2.5v-1.7a1.8 1.8 0 1 0-1.8 0v2.4c0 .4.2.8.5 1l4.7 3.5v1.6a2.3 2.3 0 1 0 1.8 0v-3.7l4.7-3.4c.3-.2.5-.6.5-1V8.8h1V5.6h-3.2v3.2h1v1.4l-3.4 2.5V5.6h1.7L12 2z"/>
+          </svg>
+          <!-- USB Debugging Bugdroid Icon -->
+          <svg class="status-icon debug-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M8.6 5.2L7.3 3.4a.45.45 0 0 1 .72-.54l1.45 1.95a5.8 5.8 0 0 1 5.06 0l1.45-1.95a.45.45 0 0 1 .72.54l-1.3 1.8A5.6 5.6 0 0 1 18 9.6H6a5.6 5.6 0 0 1 2.6-4.4zm1.1 2.4a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5zm4.6 0a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5zM6 10.5h12v6.6a1.7 1.7 0 0 1-1.7 1.7h-.8v2.7a1 1 0 1 1-2 0v-2.7h-3v2.7a1 1 0 1 1-2 0v-2.7h-.8A1.7 1.7 0 0 1 6 17.1v-6.6zm-2.4.7a1 1 0 0 1 2 0v4.8a1 1 0 1 1-2 0v-4.8zm14.8 0a1 1 0 0 1 2 0v4.8a1 1 0 1 1-2 0v-4.8z"/>
+          </svg>
+        </div>
+        <div class="status-right">
+          <!-- Signal Triangle -->
+          <svg class="status-icon signal-icon" viewBox="0 0 20 18" aria-hidden="true">
+            <polygon points="1,17 18,17 18,1" fill="#464b52"/>
+            <polygon points="1,17 11.5,17 11.5,7.2" fill="#2c3138"/>
+          </svg>
+          <!-- Holo Blue Charging Battery -->
+          <svg class="status-icon battery-icon" viewBox="0 0 16 20" aria-hidden="true">
+            <rect x="5" y="1" width="6" height="2" rx="0.4" fill="#33B5E5"/>
+            <rect x="2.2" y="3" width="11.6" height="15.5" rx="1" fill="#2a3d46" stroke="#33B5E5" stroke-width="1"/>
+            <rect x="2.7" y="4.2" width="10.6" height="13.8" rx="0.4" fill="#33B5E5"/>
+            <polygon points="9.2,4.5 5.2,11.4 8,11.4 6.8,17 11,9.9 8.3,9.9" fill="#061218"/>
+            <polygon points="9,4.8 5.6,11.1 8.1,11.1 7.1,16.2 10.6,10.2 8.2,10.2" fill="#e8f9ff"/>
+          </svg>
+          <!-- Status Clock -->
+          <span class="status-time" id="status-time">11:35</span>
+        </div>
+      </header>
+
+      <!-- Home Screen Shell -->
+      <section class="home-layer" id="home-layer">
+        <!-- Remove Drop Zone (shown while dragging a home icon or widget) -->
+        <div class="remove-bar" id="remove-bar" aria-hidden="true">
+          <span class="remove-x">✕</span>
+          <span>Remove</span>
+        </div>
+
+        <!-- Swipeable Home Workspace -->
+        <div class="workspace-viewport" id="workspace-viewport">
+          <div class="edge-glow edge-glow-left" id="edge-glow-left" aria-hidden="true"></div>
+          <div class="edge-glow edge-glow-right" id="edge-glow-right" aria-hidden="true"></div>
+          <div class="workspace-track" id="workspace-track"></div>
+        </div>
+
+        <!-- Thin ICS Dock Divider + Holo Blue Page Scroll Indicator -->
+        <div class="dock-divider-wrap" id="dock-divider-wrap" aria-hidden="true">
+          <div class="dock-divider-line"></div>
+          <div class="page-indicator-glow" id="page-indicator-glow"></div>
+        </div>
+
+        <!-- 5-Icon Bottom Dock -->
+        <nav class="dock" id="dock" aria-label="Home Screen Dock"></nav>
+      </section>
+
+      <!-- Android 4.0 ICS App Drawer Overlay -->
+      <section class="app-drawer" id="app-drawer" aria-hidden="true" aria-label="All Apps Drawer">
+        <div class="drawer-header">
+          <div class="drawer-tabs" id="drawer-tabs" role="tablist">
+            <button type="button" class="drawer-tab active" data-tab="apps" role="tab" aria-selected="true">APPS</button>
+            <button type="button" class="drawer-tab" data-tab="widgets" role="tab" aria-selected="false">WIDGETS</button>
+            <div class="drawer-tab-indicator" id="drawer-tab-indicator" aria-hidden="true"></div>
+          </div>
+          <button type="button" class="drawer-market-btn" id="drawer-close-btn" title="Back to Home Screen" aria-label="Back to Home Screen">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <path fill="currentColor" d="M12 4.3L3.5 11.4l1.3 1.5L6 11.9V19h4.6v-4.5h2.8V19H18v-7.1l1.2 1 1.3-1.5L12 4.3z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="drawer-content">
+          <div class="drawer-pages-viewport" id="drawer-apps-panel">
+            <div class="drawer-pages-track" id="drawer-pages-track"></div>
+          </div>
+        </div>
+
+        <div class="drawer-footer">
+          <div class="drawer-page-bar">
+            <div class="drawer-page-indicator" id="drawer-page-indicator"></div>
+          </div>
+          <div class="drawer-hint">Tap to launch · Hold or Shift+click to add to Home</div>
+        </div>
+      </section>
+
+      <!-- Android 4.0 ICS Holo Dark Home Screen Options Dialog -->
+      <div class="holo-dialog-overlay" id="home-options-overlay" hidden aria-hidden="true">
+        <div class="holo-dialog" id="home-options-dialog" role="dialog" aria-modal="true" aria-labelledby="home-options-title">
+          <div class="holo-dialog-header">
+            <h2 class="holo-dialog-title" id="home-options-title">Home screen options</h2>
+          </div>
+          <div class="holo-dialog-list" role="menu">
+            <button type="button" class="holo-dialog-item" data-action="add-apps" role="menuitem">
+              <span class="holo-item-text">
+                <span class="holo-item-label">Add apps</span>
+                <span class="holo-item-sub">Open app drawer</span>
+              </span>
+            </button>
+            <button type="button" class="holo-dialog-item" data-action="add-widgets" role="menuitem">
+              <span class="holo-item-text">
+                <span class="holo-item-label">Add widgets</span>
+                <span class="holo-item-sub">Browse HTML widgets</span>
+              </span>
+            </button>
+            <button type="button" class="holo-dialog-item" data-action="toggle-time" role="menuitem">
+              <span class="holo-item-text">
+                <span class="holo-item-label">24-hour clock</span>
+                <span class="holo-item-sub">Status bar time format</span>
+              </span>
+              <span class="holo-item-badge" id="menu-time-badge">ON</span>
+            </button>
+            <button type="button" class="holo-dialog-item holo-dialog-item-danger" data-action="reset-layout" role="menuitem">
+              <span class="holo-item-text">
+                <span class="holo-item-label">Reset layout</span>
+                <span class="holo-item-sub">Restore default-layout.json</span>
+              </span>
+            </button>
+          </div>
+          <div class="holo-dialog-footer">
+            <button type="button" class="holo-dialog-btn" id="home-options-cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ICS Holo Toast Notification -->
+      <div class="holo-toast" id="holo-toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

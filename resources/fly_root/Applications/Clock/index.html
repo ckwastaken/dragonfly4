@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="/system/default_app.css" />
+        <link rel="stylesheet" href="media://Styles/Buttons.css" />
+        <link rel="stylesheet" href="media://Styles/TabBars.css" />
+        <meta charset="UTF-8" />
+        <title>Clock</title>
+        <script>
+        window.api.PostTouchBarData(`[{
+            "id": "new",
+            "exec": "new()",
+            "icon": "media://icons/add.png"
+            }]`);
+        </script>
+        <style>
+            body {
+                font-family: sans-serif;
+                text-align: center;
+                margin: 0;
+                background-image: url("../../Textures/wood2.jpg");
+            }
+
+
+            .clock {
+                width: 300px;
+                height: 300px;
+                border: 15px solid #333;
+                border-radius: 50%;
+                position: relative;
+                margin: 0 auto;
+                background: #ffffff;
+                background: radial-gradient(
+                    circle,
+                    rgba(255, 255, 255, 1) 0%,
+                    rgba(163, 163, 163, 1) 100%
+                );
+            }
+
+            .clock,
+            .clock > * {
+                filter: drop-shadow(0 0 0.75rem black);
+            }
+            .hand {
+                width: 50%;
+                height: 4px;
+                background: #333;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform-origin: left;
+                transform: rotate(90deg);
+                transition: all 0.05s cubic-bezier(0.4, 2.3, 0.3, 1);
+            }
+            .hand.hour {
+                width: 30%;
+                height: 6px;
+                background: #000;
+            }
+            .hand.minute {
+                width: 40%;
+                height: 4px;
+                background: #000;
+            }
+            .hand.second {
+                width: 45%;
+                height: 2px;
+                background: red;
+            }
+            .center {
+                width: 12px;
+                height: 12px;
+                background: #333;
+                border-radius: 50%;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+            .digital {
+                font-family: monospace;
+                font-size: 48px;
+                margin-top: 100px;
+                font-weight: bold;
+                color: greenyellow;
+                filter: drop-shadow(0 0 0.75rem greenyellow);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('analog')">Analog</div>
+            <div class="tab" onclick="showTab('digital')">Digital</div>
+            <div class="tab" onclick="showTab('stopwatch')">Stopwatch</div>
+        </div>
+        <div id="analog" class="tab-content active">
+            <div class="clock">
+                <div class="hand hour" id="hour"></div>
+                <div class="hand minute" id="minute"></div>
+                <div class="hand second" id="second"></div>
+                <div class="center"></div>
+            </div>
+        </div>
+        <div id="digital" class="tab-content">
+            <div class="digital" id="digitalTime">00:00:00</div>
+        </div>
+        <div id="stopwatch" class="tab-content">
+            <div class="stopwatch-container">
+                <div class="digital" id="display">00:00:00.00</div>
+                <br />
+                <div class="controls">
+                    <button id="startBtn">Start</button>
+                    <button id="stopBtn">Stop</button>
+                    <button id="resetBtn">Reset</button>
+                </div>
+            </div>
+        </div>
+        <script src="stopwatch.js"></script>
+
+        <script src="clocks.js"></script>
+    </body>
+</html>

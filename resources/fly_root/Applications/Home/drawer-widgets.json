@@ -1,0 +1,34 @@
+[
+  {
+    "id": "google-search",
+    "name": "Search ",
+    "src": "widgets/google-search.html",
+    "colSpan": 4,
+    "rowSpan": 1,
+    "interactive": true
+  },
+  {
+    "id": "analog-clock",
+    "name": "Analog clock",
+    "src": "widgets/analog-clock.html",
+    "colSpan": 2,
+    "rowSpan": 2,
+    "interactive": false
+  },
+  {
+    "id": "picture-frame",
+    "name": "Picture frame",
+    "src": "widgets/picture-frame.html",
+    "colSpan": 2,
+    "rowSpan": 2,
+    "interactive": false
+  },
+  {
+    "id": "feed",
+    "name": "News feed",
+    "src": "widgets/feed.html",
+    "colSpan": 2,
+    "rowSpan": 3,
+    "interactive": false
+  }
+]

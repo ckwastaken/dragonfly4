@@ -16,8 +16,9 @@ use config::Config;
 use signals::SignalPipe;
 use state::Compositor;
 use wallpaper::TileImage;
+use std::sync::mpsc::*;
 
-pub fn run(cfg: Config) -> Result<(), String> {
+pub fn run(cfg: Config, tx: Sender<Result<String, String>>) -> Result<(), String> {
     match env::var("FLY_PRINT_COMPOSITOR_LOGS") {
         Ok(val) => {
             wlr::init_logging::<fn(wlr::LogLevel, &str)>(cfg.log_level, None);
@@ -112,6 +113,10 @@ pub fn run(cfg: Config) -> Result<(), String> {
         .map_err(|e| format!("add_socket_auto failed (is XDG_RUNTIME_DIR set?): {e}"))?;
     eprintln!("[compositor] listening on WAYLAND_DISPLAY={socket}");
 
+    println!("New wayland socket at: {}", socket); // WAYLAND_DISPLAY
+
+    let _ = tx.send(Ok(socket.clone()));
+
     let wallpaper_tile = if cfg.no_background_image {
         None
     } else {
@@ -164,6 +169,7 @@ pub fn run(cfg: Config) -> Result<(), String> {
 
 
 // reused in src/main.rs to start the DRM gui
+/*
 
 fn main() -> ExitCode {
     let cfg = match Config::parse_args(env::args()) {
@@ -183,3 +189,4 @@ fn main() -> ExitCode {
         }
     }
 }
+*/

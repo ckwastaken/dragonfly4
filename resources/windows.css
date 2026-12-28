@@ -1,0 +1,128 @@
+/* Remove blue focus outline and round corners on the window */
+window.csd,
+window.csd:focus,
+window.csd decoration {
+    border-radius: 0;
+    outline: none;
+    border: 1px solid #0b0e0e;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* Main Window Maker titlebar */
+headerbar {
+    min-height: 22px;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    color: #e8eded;
+    text-shadow: 1px 1px 0px #161d1e;
+    font-size: 12px;
+
+    background-image: linear-gradient(
+            to bottom,
+            #667879 0%,
+            #4c5c5d 48%,
+            #3b4849 100%
+    );
+
+    /* Outer black line + crisp 1px inner 3D bevel */
+    border: none;
+    border-bottom: 1px solid #0b0e0e;
+    box-shadow:
+            inset 1px 1px 0px rgba(210, 226, 227, 0.45),
+            inset -1px -1px 0px rgba(12, 16, 16, 0.8);
+}
+
+headerbar:backdrop {
+    color: #9aa6a7;
+    background-image: linear-gradient(
+            to bottom,
+            #4a5455 0%,
+            #363f40 50%,
+            #2a3233 100%
+    );
+    box-shadow:
+            inset 1px 1px 0px rgba(180, 195, 196, 0.2),
+            inset -1px -1px 0px rgba(10, 14, 14, 0.7);
+}
+
+/* Kill internal padding & spacing so buttons sit flush */
+headerbar > windowhandle > box,
+headerbar windowcontrols {
+    padding: 0;
+    margin: 0;
+    border-spacing: 0px;
+}
+
+/* Right-align the title text next to the buttons */
+headerbar .title,
+headerbar label.title,
+headerbar windowtitle {
+    color: inherit;
+    font-weight: 500;
+    padding: 0 8px;
+    margin-left: auto;
+    margin-right: 0;
+}
+
+/* Flush square Window Maker control buttons */
+headerbar windowcontrols button {
+    min-width: 22px;
+    min-height: 22px;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    outline: none;
+    color: #eef2f2;
+    -gtk-icon-shadow: 1px 1px 0px #121718;
+
+    background-image: linear-gradient(
+            to bottom,
+            #6c7e7f 0%,
+            #4e5e5f 48%,
+            #3c494a 100%
+    );
+
+    /* Single 1px separator line on the left of each button + inner bevel */
+    border: none;
+    border-left: 1px solid #0b0e0e;
+    box-shadow:
+            inset 1px 1px 0px rgba(215, 230, 231, 0.45),
+            inset -1px -1px 0px rgba(12, 16, 16, 0.8);
+}
+
+/* If a button is on the left side (like minimize:close), put the separator on the right instead */
+headerbar windowcontrols.start button {
+    border-left: none;
+    border-right: 1px solid #0b0e0e;
+}
+
+headerbar windowcontrols button:hover {
+    background-image: linear-gradient(
+            to bottom,
+            #7b8f90 0%,
+            #5b6d6e 50%,
+            #465556 100%
+    );
+}
+
+headerbar windowcontrols button:active {
+    background-image: linear-gradient(
+            to bottom,
+            #344041 0%,
+            #465455 100%
+    );
+    box-shadow:
+            inset 1px 1px 0px rgba(10, 14, 14, 0.85),
+            inset -1px -1px 0px rgba(190, 208, 209, 0.3);
+}
+
+/* Strip Adwaita's circular icon wrapper inside buttons */
+headerbar windowcontrols button > image {
+    min-width: 14px;
+    min-height: 14px;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+}

@@ -1,0 +1,87 @@
+{
+  "device": {
+    "wallpaper": "resources/wallpaper.png",
+    "statusBar": {
+      "usbConnected": true,
+      "usbDebugging": true,
+      "signalStrength": 3,
+      "batteryLevel": 82,
+      "charging": true,
+      "timeFormat": "24h"
+    }
+  },
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "pages": 5,
+    "defaultPage": 2
+  },
+  "dock": [
+    {
+      "id": "phone",
+      "name": "Phone",
+      "icon": "icons/Phone.png",
+      "action": "app"
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "icon": "icons/People.png",
+      "action": "app"
+    },
+    {
+      "id": "drawer",
+      "name": "All Apps",
+      "icon": "icons/Drawer.png",
+      "action": "drawer"
+    },
+    {
+      "id": "messaging",
+      "name": "Messaging",
+      "icon": "icons/Messaging.png",
+      "action": "app"
+    },
+    {
+      "id": "browser",
+      "name": "Browser",
+      "icon": "icons/Browser.png",
+      "action": "app"
+    }
+  ],
+  "homeItems": [
+    {
+      "id": "google-search-widget",
+      "type": "widget",
+      "name": "Google Search",
+      "widgetType": "google-search",
+      "src": "widgets/google-search.html",
+      "interactive": true,
+      "page": 2,
+      "col": 0,
+      "row": 0,
+      "colSpan": 4,
+      "rowSpan": 1
+    },
+    {
+      "id": "analog-clock-widget",
+      "type": "widget",
+      "name": "Analog clock",
+      "widgetType": "analog-clock",
+      "src": "widgets/analog-clock.html",
+      "page": 2,
+      "col": 1,
+      "row": 1,
+      "colSpan": 2,
+      "rowSpan": 2
+    },
+    {
+      "id": "camera-shortcut",
+      "type": "app",
+      "name": "Camera",
+      "icon": "icons/Camera.png",
+      "page": 2,
+      "col": 0,
+      "row": 3
+    }
+  ]
+}

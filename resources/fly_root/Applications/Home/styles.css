@@ -1,0 +1,1113 @@
+:root {
+  --holo-blue: #33b5e5;
+  --holo-blue-glow: rgba(51, 181, 229, 0.75);
+  --holo-dark-bg: #000000;
+  --ui-scale: 1;
+  --page-w: 360px;
+  --page-gap: 0px;
+  --status-h: calc(28px * var(--ui-scale));
+  --dock-h: calc(74px * var(--ui-scale));
+  --font-sans: "Roboto", "Droid Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", Times, serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: #040507;
+  font-family: var(--font-sans);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.stage {
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+
+.android-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Static Wallpaper Image Layer */
+.wallpaper-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background-color: #08090c;
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  transition: background-position 280ms cubic-bezier(0.22, 0.88, 0.32, 1);
+}
+
+.wallpaper-layer.dragging {
+  transition: none;
+}
+
+/* Status Bar (Android 4.0 ICS) */
+.status-bar {
+  position: relative;
+  z-index: 30;
+  height: var(--status-h);
+  min-height: var(--status-h);
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(8px * var(--ui-scale)) 0 calc(9px * var(--ui-scale));
+  font-size: calc(15.5px * var(--ui-scale));
+  letter-spacing: 0.2px;
+}
+
+.status-left,
+.status-right {
+  display: flex;
+  align-items: center;
+}
+
+.status-left {
+  gap: calc(8px * var(--ui-scale));
+}
+
+.status-right {
+  gap: calc(6px * var(--ui-scale));
+}
+
+.status-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.usb-icon {
+  width: calc(15px * var(--ui-scale));
+  height: calc(16px * var(--ui-scale));
+  color: #8f949a;
+}
+
+.debug-icon {
+  width: calc(17px * var(--ui-scale));
+  height: calc(17px * var(--ui-scale));
+  color: #a6abb2;
+}
+
+.signal-icon {
+  width: calc(16px * var(--ui-scale));
+  height: calc(15px * var(--ui-scale));
+  margin-right: calc(1px * var(--ui-scale));
+}
+
+.battery-icon {
+  width: calc(13px * var(--ui-scale));
+  height: calc(17px * var(--ui-scale));
+}
+
+.status-time {
+  color: var(--holo-blue);
+  font-size: calc(16px * var(--ui-scale));
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-left: calc(2px * var(--ui-scale));
+  letter-spacing: 0.3px;
+}
+
+/* Home Layer */
+.home-layer {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease;
+}
+
+.android-screen.drawer-open .home-layer {
+  transform: scale(0.94);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Remove Drop Bar (Drag-to-remove ICS UX) */
+.remove-bar {
+  position: absolute;
+  top: calc(5px * var(--ui-scale));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 12px), calc(var(--page-w) - 12px * var(--ui-scale)));
+  height: calc(41px * var(--ui-scale));
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8px * var(--ui-scale));
+  background: rgba(10, 10, 12, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #d4d8df;
+  font-size: calc(15px * var(--ui-scale));
+  letter-spacing: 0.4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.remove-bar.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.remove-bar.active {
+  background: rgba(204, 0, 0, 0.68);
+  border-color: #ff4444;
+  color: #ffffff;
+}
+
+.remove-x {
+  font-size: calc(17px * var(--ui-scale));
+  font-weight: 700;
+}
+
+/* Swipeable Home Workspace (scales to fill height; shows multiple pages side-by-side when wide) */
+.workspace-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.workspace-track {
+  display: flex;
+  gap: var(--page-gap);
+  height: 100%;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.22, 0.88, 0.32, 1);
+}
+
+.workspace-track.dragging {
+  transition: none;
+}
+
+.workspace-page {
+  flex: 0 0 var(--page-w);
+  width: var(--page-w);
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  padding: calc(6px * var(--ui-scale)) calc(4px * var(--ui-scale)) calc(4px * var(--ui-scale));
+  position: relative;
+  transition: border-color 180ms ease, background 180ms ease, opacity 180ms ease;
+}
+
+/* Page frames only appear while pages are moving or an item is being dragged */
+.android-screen.multi-page .workspace-page {
+  margin: calc(4px * var(--ui-scale)) 0;
+  height: calc(100% - 8px * var(--ui-scale));
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  transition: border-color 260ms ease, background 260ms ease;
+}
+
+.android-screen.multi-page.home-pages-active .workspace-page,
+.android-screen.multi-page.item-dragging .workspace-page {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.android-screen.multi-page.home-pages-active .workspace-page.is-active-page,
+.android-screen.multi-page.item-dragging .workspace-page.is-active-page {
+  border-color: rgba(51, 181, 229, 0.36);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.grid-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.drop-preview {
+  position: relative;
+  z-index: 1;
+  margin: calc(4px * var(--ui-scale));
+  border: max(1.5px, calc(1.5px * var(--ui-scale))) solid var(--holo-blue);
+  background: rgba(51, 181, 229, 0.16);
+  box-shadow:
+    0 0 14px rgba(51, 181, 229, 0.45),
+    inset 0 0 10px rgba(51, 181, 229, 0.2);
+  border-radius: 2px;
+  pointer-events: none;
+  transition: border-color 100ms ease, background 100ms ease;
+}
+
+.drop-preview.invalid {
+  border-color: #ff4444;
+  background: rgba(255, 68, 68, 0.16);
+  box-shadow: 0 0 12px rgba(255, 68, 68, 0.4);
+}
+
+.edge-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(26px * var(--ui-scale));
+  z-index: 15;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.edge-glow-left {
+  left: 0;
+  background: linear-gradient(to right, rgba(51, 181, 229, 0.55), rgba(51, 181, 229, 0));
+}
+
+.edge-glow-right {
+  right: 0;
+  background: linear-gradient(to left, rgba(51, 181, 229, 0.55), rgba(51, 181, 229, 0));
+}
+
+.edge-glow.active {
+  opacity: 1;
+}
+
+.workspace-page.show-grid .grid-cell::after {
+  content: "";
+  position: absolute;
+  inset: calc(4px * var(--ui-scale));
+  border: 1px solid rgba(51, 181, 229, 0.18);
+  border-radius: 1px;
+}
+
+.is-drag-source {
+  opacity: 0.22 !important;
+  pointer-events: none;
+}
+
+/* App Shortcut Icon on Home Screen */
+.app-shortcut {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: calc(10px * var(--ui-scale));
+  gap: calc(7px * var(--ui-scale));
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  position: relative;
+  outline: none;
+  touch-action: pan-y;
+}
+
+body.is-dragging,
+body.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* 2-second hold-to-pickup visual charge ring */
+@keyframes holdChargeRing {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.35;
+    box-shadow: 0 0 0 1.5px rgba(51, 181, 229, 0.55);
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 1;
+    box-shadow:
+      0 0 0 2.5px #33b5e5,
+      0 0 16px rgba(51, 181, 229, 0.85);
+  }
+}
+
+.holding-to-drag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(62px * var(--ui-scale));
+  height: calc(62px * var(--ui-scale));
+  margin-left: calc(-31px * var(--ui-scale));
+  margin-top: calc(-31px * var(--ui-scale));
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 6;
+  animation: holdChargeRing var(--hold-anim-ms, 180ms) linear forwards;
+}
+
+.app-shortcut.holding-to-drag::after {
+  top: 44%;
+}
+
+.widget-container.holding-to-drag::after {
+  width: calc(144px * var(--ui-scale));
+  height: calc(144px * var(--ui-scale));
+  margin-left: calc(-72px * var(--ui-scale));
+  margin-top: calc(-72px * var(--ui-scale));
+}
+
+.app-shortcut:active .app-icon-wrap::before,
+.app-shortcut:focus-visible .app-icon-wrap::before {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.app-icon-wrap {
+  position: relative;
+  width: calc(56px * var(--ui-scale));
+  height: calc(56px * var(--ui-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Iconic ICS Holo Blue touch halo */
+.app-icon-wrap::before {
+  content: "";
+  position: absolute;
+  inset: calc(-6px * var(--ui-scale));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(51, 181, 229, 0.58) 0%, rgba(51, 181, 229, 0) 72%);
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 110ms ease, transform 140ms ease;
+  pointer-events: none;
+}
+
+.app-icon-img {
+  position: relative;
+  z-index: 1;
+  width: calc(54px * var(--ui-scale));
+  height: calc(54px * var(--ui-scale));
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.52));
+  pointer-events: none;
+}
+
+.app-label {
+  font-family: var(--font-sans);
+  font-size: calc(13px * var(--ui-scale));
+  font-weight: 400;
+  color: #f4f6f9;
+  line-height: 1.15;
+  max-width: calc(82px * var(--ui-scale));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 5px rgba(0, 0, 0, 0.85);
+}
+
+/* HTML Iframe Widgets (Android 4.0 ICS) */
+.widget-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(8px * var(--ui-scale));
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: pan-y;
+  position: relative;
+}
+
+.widget-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  display: block;
+  pointer-events: none;
+}
+
+.widget-container.widget-focused .widget-iframe {
+  pointer-events: auto;
+}
+
+body.is-dragging .widget-iframe,
+.workspace-track.dragging .widget-iframe {
+  pointer-events: none !important;
+}
+
+/* Dock Divider + Page Indicator */
+.dock-divider-wrap {
+  position: relative;
+  height: calc(3px * var(--ui-scale));
+  width: min(calc(100% - 14px), var(--page-w));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.dock-divider-line {
+  width: 100%;
+  height: max(1.5px, calc(1.5px * var(--ui-scale)));
+  background: linear-gradient(
+    90deg,
+    rgba(220, 225, 235, 0.34),
+    rgba(230, 235, 245, 0.56) 12%,
+    rgba(230, 235, 245, 0.56) 88%,
+    rgba(220, 225, 235, 0.34)
+  );
+}
+
+.page-indicator-glow {
+  position: absolute;
+  top: 0;
+  height: calc(3px * var(--ui-scale));
+  background: var(--holo-blue);
+  box-shadow: 0 0 8px var(--holo-blue-glow), 0 0 2px #8ce2ff;
+  border-radius: 1px;
+  opacity: 0;
+  transition: left 240ms cubic-bezier(0.22, 0.88, 0.32, 1), opacity 320ms ease;
+}
+
+.page-indicator-glow.visible {
+  opacity: 1;
+}
+
+/* 5-Slot Bottom Dock (centered track inside full-width dark dock strip) */
+.dock {
+  position: relative;
+  width: 100%;
+  height: var(--dock-h);
+  min-height: var(--dock-h);
+  display: grid;
+  grid-template-columns: repeat(5, calc(var(--page-w) / 5));
+  justify-content: center;
+  align-items: center;
+  padding: calc(2px * var(--ui-scale)) 0 calc(6px * var(--ui-scale));
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.62) 100%
+  );
+}
+
+.dock-slot {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.dock.show-dock-slots .dock-slot[data-droppable="true"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(6px * var(--ui-scale)) calc(5px * var(--ui-scale));
+  border: 1px solid rgba(51, 181, 229, 0.24);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.dock-slot.dock-drop-highlight::after {
+  content: "";
+  position: absolute;
+  inset: calc(5px * var(--ui-scale)) calc(4px * var(--ui-scale));
+  border: max(1.5px, calc(1.5px * var(--ui-scale))) solid var(--holo-blue) !important;
+  background: rgba(51, 181, 229, 0.18);
+  box-shadow:
+    0 0 12px rgba(51, 181, 229, 0.5),
+    inset 0 0 8px rgba(51, 181, 229, 0.22);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.dock-btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  position: relative;
+}
+
+.dock-btn[data-draggable="true"] {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dock-btn::before {
+  content: "";
+  position: absolute;
+  width: calc(64px * var(--ui-scale));
+  height: calc(64px * var(--ui-scale));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(51, 181, 229, 0.56) 0%, rgba(51, 181, 229, 0) 70%);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 110ms ease, transform 130ms ease;
+  pointer-events: none;
+}
+
+.dock-btn:active::before,
+.dock-btn:focus-visible::before {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.dock-icon {
+  position: relative;
+  z-index: 1;
+  width: calc(53px * var(--ui-scale));
+  height: calc(53px * var(--ui-scale));
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  transition: transform 90ms ease;
+}
+
+.dock-btn[data-id="drawer"] .dock-icon {
+  width: calc(54px * var(--ui-scale));
+  height: calc(54px * var(--ui-scale));
+}
+
+.dock-btn:active .dock-icon {
+  transform: scale(0.94);
+}
+
+/* Android 4.0 ICS App Drawer */
+.app-drawer {
+  position: absolute;
+  inset: var(--status-h) 0 0 0;
+  z-index: 22;
+  background: rgba(6, 7, 10, 0.94);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.android-screen.drawer-open .app-drawer {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.drawer-header {
+  height: calc(44px * var(--ui-scale));
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0 calc(10px * var(--ui-scale)) 0 calc(8px * var(--ui-scale));
+}
+
+.drawer-tabs {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: calc(2px * var(--ui-scale));
+}
+
+.drawer-tab {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.56);
+  font-family: var(--font-sans);
+  font-size: calc(13px * var(--ui-scale));
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  padding: 0 calc(16px * var(--ui-scale));
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.drawer-tab.active {
+  color: #ffffff;
+}
+
+.drawer-tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: calc(3.5px * var(--ui-scale));
+  background: var(--holo-blue);
+  box-shadow: 0 0 8px rgba(51, 181, 229, 0.7);
+  pointer-events: none;
+  transition:
+    left 260ms cubic-bezier(0.22, 0.88, 0.32, 1),
+    width 260ms cubic-bezier(0.22, 0.88, 0.32, 1);
+}
+
+.drawer-market-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.72);
+  width: calc(40px * var(--ui-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.drawer-market-btn svg {
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
+}
+
+.drawer-market-btn:hover,
+.drawer-market-btn:active {
+  color: var(--holo-blue);
+}
+
+.drawer-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-pages-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.drawer-pages-track {
+  display: flex;
+  gap: var(--page-gap);
+  height: 100%;
+  will-change: transform;
+  transition: transform 260ms cubic-bezier(0.22, 0.88, 0.32, 1);
+}
+
+.drawer-pages-track.dragging {
+  transition: none;
+}
+
+.drawer-page {
+  flex: 0 0 var(--page-w);
+  width: var(--page-w);
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  padding: calc(10px * var(--ui-scale)) calc(6px * var(--ui-scale)) calc(4px * var(--ui-scale));
+}
+
+.android-screen.multi-page .drawer-page {
+  margin: calc(4px * var(--ui-scale)) 0;
+  height: calc(100% - 8px * var(--ui-scale));
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  transition: border-color 260ms ease, background 260ms ease;
+}
+
+.android-screen.multi-page.drawer-pages-active .drawer-page {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.android-screen.multi-page.drawer-pages-active .drawer-page.is-active-drawer-page {
+  border-color: rgba(51, 181, 229, 0.36);
+}
+
+.drawer-app-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5px * var(--ui-scale));
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  outline: none;
+  padding: calc(4px * var(--ui-scale)) calc(2px * var(--ui-scale));
+  touch-action: pan-y;
+}
+
+.drawer-app-item .app-icon-wrap {
+  width: calc(48px * var(--ui-scale));
+  height: calc(48px * var(--ui-scale));
+}
+
+.drawer-app-item .app-icon-img {
+  width: calc(46px * var(--ui-scale));
+  height: calc(46px * var(--ui-scale));
+}
+
+.drawer-app-item .app-label {
+  font-size: calc(11.5px * var(--ui-scale));
+  max-width: calc(78px * var(--ui-scale));
+}
+
+.drawer-app-item:active .app-icon-wrap::before,
+.drawer-app-item:focus-visible .app-icon-wrap::before {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Widgets Page inside unified App Drawer carousel (2 × 2 = 4 cards per page) */
+.drawer-page.drawer-widgets-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  justify-items: stretch;
+  padding: calc(12px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  gap: calc(10px * var(--ui-scale));
+}
+
+.widget-picker-card {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: calc(10px * var(--ui-scale));
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(4px * var(--ui-scale));
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.widget-picker-card:hover,
+.widget-picker-card:focus-visible {
+  border-color: var(--holo-blue);
+  background: rgba(51, 181, 229, 0.12);
+  outline: none;
+}
+
+.widget-picker-title {
+  font-size: calc(13px * var(--ui-scale));
+  color: #ffffff;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.widget-picker-size {
+  font-size: calc(11px * var(--ui-scale));
+  color: rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.widget-picker-preview {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.widget-picker-preview .widget-iframe {
+  width: 100%;
+  height: 100%;
+}
+
+.widget-picker-hint {
+  font-size: calc(10.5px * var(--ui-scale));
+  color: var(--holo-blue);
+  text-align: center;
+}
+
+.drawer-footer {
+  width: min(100%, calc(var(--page-w) * 1.4));
+  margin: 0 auto;
+  padding: calc(4px * var(--ui-scale)) calc(12px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--ui-scale));
+}
+
+.drawer-page-bar {
+  position: relative;
+  height: calc(2px * var(--ui-scale));
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+
+.drawer-page-indicator {
+  position: absolute;
+  top: -0.5px;
+  height: calc(3px * var(--ui-scale));
+  background: var(--holo-blue);
+  box-shadow: 0 0 8px var(--holo-blue-glow);
+  transition: left 240ms cubic-bezier(0.22, 0.88, 0.32, 1);
+}
+
+.drawer-hint {
+  font-size: calc(11px * var(--ui-scale));
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+
+/* Empty-area long-press charge ring */
+@keyframes emptyHoldRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 0.95;
+  }
+}
+
+.empty-hold-ring {
+  position: fixed;
+  z-index: 45;
+  width: calc(58px * var(--ui-scale));
+  height: calc(58px * var(--ui-scale));
+  border-radius: 50%;
+  border: max(2px, calc(2px * var(--ui-scale))) solid var(--holo-blue);
+  box-shadow:
+    0 0 14px rgba(51, 181, 229, 0.72),
+    inset 0 0 10px rgba(51, 181, 229, 0.25);
+  pointer-events: none;
+  animation: emptyHoldRing 340ms linear forwards;
+}
+
+/* Android 4.0 ICS Holo Dark Dialog */
+.holo-dialog-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.64);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px * var(--ui-scale));
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.holo-dialog-overlay.open {
+  opacity: 1;
+}
+
+.holo-dialog-overlay[hidden] {
+  display: none;
+}
+
+.holo-dialog {
+  width: min(calc(100% - 16px), calc(306px * var(--ui-scale)));
+  background: #22252a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transform: scale(0.94);
+  transition: transform 170ms cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+.holo-dialog-overlay.open .holo-dialog {
+  transform: scale(1);
+}
+
+.holo-dialog-header {
+  padding: calc(14px * var(--ui-scale)) calc(16px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  border-bottom: max(2px, calc(2px * var(--ui-scale))) solid var(--holo-blue);
+}
+
+.holo-dialog-title {
+  font-family: var(--font-sans);
+  font-size: calc(18px * var(--ui-scale));
+  font-weight: 400;
+  color: var(--holo-blue);
+  letter-spacing: 0.2px;
+}
+
+.holo-dialog-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.holo-dialog-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(10px * var(--ui-scale));
+  padding: calc(11px * var(--ui-scale)) calc(16px * var(--ui-scale));
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f2f4f8;
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background 110ms ease;
+}
+
+.holo-dialog-item:last-child {
+  border-bottom: none;
+}
+
+.holo-dialog-item:hover,
+.holo-dialog-item:focus-visible {
+  background: rgba(51, 181, 229, 0.24);
+  outline: none;
+}
+
+.holo-dialog-item:active {
+  background: rgba(51, 181, 229, 0.42);
+}
+
+.holo-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2px * var(--ui-scale));
+}
+
+.holo-item-label {
+  font-size: calc(15px * var(--ui-scale));
+  font-weight: 400;
+  color: #f4f6fa;
+}
+
+.holo-item-sub {
+  font-size: calc(11.5px * var(--ui-scale));
+  color: rgba(255, 255, 255, 0.54);
+}
+
+.holo-dialog-item-danger .holo-item-label {
+  color: #ff6e6e;
+}
+
+.holo-item-badge {
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  padding: calc(2px * var(--ui-scale)) calc(7px * var(--ui-scale));
+  border-radius: 2px;
+  border: 1px solid var(--holo-blue);
+  color: var(--holo-blue);
+  background: rgba(51, 181, 229, 0.14);
+  flex-shrink: 0;
+}
+
+.holo-item-badge.off {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+}
+
+.holo-dialog-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+}
+
+.holo-dialog-btn {
+  flex: 1;
+  padding: calc(11px * var(--ui-scale)) calc(14px * var(--ui-scale));
+  background: transparent;
+  border: none;
+  color: #e4e8ee;
+  font-family: var(--font-sans);
+  font-size: calc(14px * var(--ui-scale));
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 110ms ease;
+}
+
+.holo-dialog-btn:hover,
+.holo-dialog-btn:focus-visible {
+  background: rgba(51, 181, 229, 0.22);
+  outline: none;
+}
+
+.holo-dialog-btn:active {
+  background: rgba(51, 181, 229, 0.38);
+}
+
+/* ICS Holo Toast */
+.holo-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(84px * var(--ui-scale));
+  transform: translateX(-50%) translateY(8px);
+  z-index: 50;
+  background: rgba(24, 27, 32, 0.94);
+  color: #f4f6f8;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  padding: calc(8px * var(--ui-scale)) calc(16px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.holo-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Floating Drag Ghost */
+.drag-ghost {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.06);
+  filter: drop-shadow(0 0 14px rgba(51, 181, 229, 0.8));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-ghost .app-label {
+  margin-top: calc(5px * var(--ui-scale));
+}

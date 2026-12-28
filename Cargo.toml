@@ -9,9 +9,14 @@ name = "fly4"
 path = "src/main.rs"
 
 [dependencies]
-libc = "0.2"
 compositor = { path = "compositor" }
-wlr = "0.20.40"
+gtk = { package = "gtk4", version = "0.11", features = ["v4_10"] }
+webkit6 = "0.6"
+url = "2.5.9"
+const_format = "0.2.37"
+glib = "0.22.11"
+gtk4-layer-shell = "0.9"
+gio = "0.22.11"
 
 [patch.crates-io]
 wlr = { path = "patches/wlr" }
